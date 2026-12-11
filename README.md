@@ -42,7 +42,7 @@ Certains sites d'amplification (Thilogne, Kanel, Ranérou, Dialakoto, Mako…) g
 ## Démarrage rapide (Kali Linux, Debian, Ubuntu)
 
 ```bash
-git clone https://github.com/<votre-compte>/dwdm-digital-twin.git
+git clone https://github.com/kabirmodou89-source/dwdm-digital-twin.git
 cd dwdm-digital-twin
 ./setup_kali.sh          # crée .venv et installe GNPy
 ./run_ep01.sh            # épisode 1 : calcul + figures

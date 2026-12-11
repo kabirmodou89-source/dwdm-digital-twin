@@ -98,7 +98,7 @@ nominal et en secours ? Et de l'**épisode 3** : en optimisant la puissance par 
 ## Reproduire
 
 ```bash
-git clone https://github.com/<votre-compte>/dwdm-digital-twin.git
+git clone https://github.com/kabirmodou89-source/dwdm-digital-twin.git
 cd dwdm-digital-twin
 ./setup_kali.sh
 ./run_ep01.sh                          # coupure par défaut : Kaffrine-Koungheul
