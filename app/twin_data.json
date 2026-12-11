@@ -1,0 +1,601 @@
+{
+ "generated_with": "GNPy 2.14 (Telecom Infra Project)",
+ "end_osnr_db": 35.89,
+ "sites": {
+  "Dakar": {
+   "lat": 14.6928,
+   "lon": -17.4467,
+   "role": "ROADM"
+  },
+  "Thies": {
+   "lat": 14.791,
+   "lon": -16.9359,
+   "role": "ROADM"
+  },
+  "Mbour": {
+   "lat": 14.4198,
+   "lon": -16.964,
+   "role": "ILA"
+  },
+  "Fatick": {
+   "lat": 14.339,
+   "lon": -16.4111,
+   "role": "ILA"
+  },
+  "Kaolack": {
+   "lat": 14.1652,
+   "lon": -16.0726,
+   "role": "ROADM"
+  },
+  "Kaffrine": {
+   "lat": 14.1059,
+   "lon": -15.5508,
+   "role": "ILA"
+  },
+  "Koungheul": {
+   "lat": 13.9833,
+   "lon": -14.8,
+   "role": "ILA"
+  },
+  "Tambacounda": {
+   "lat": 13.7707,
+   "lon": -13.6673,
+   "role": "ROADM"
+  },
+  "Goudiry": {
+   "lat": 14.1833,
+   "lon": -12.7167,
+   "role": "ILA"
+  },
+  "Kidira": {
+   "lat": 14.46,
+   "lon": -12.21,
+   "role": "ROADM"
+  },
+  "Louga": {
+   "lat": 15.6144,
+   "lon": -16.2286,
+   "role": "ILA"
+  },
+  "Saint-Louis": {
+   "lat": 16.0179,
+   "lon": -16.4896,
+   "role": "ROADM"
+  },
+  "Richard-Toll": {
+   "lat": 16.4625,
+   "lon": -15.7,
+   "role": "ILA"
+  },
+  "Ndioum": {
+   "lat": 16.513,
+   "lon": -14.647,
+   "role": "ILA"
+  },
+  "Thilogne": {
+   "lat": 15.93,
+   "lon": -13.58,
+   "role": "ILA"
+  },
+  "Matam": {
+   "lat": 15.6559,
+   "lon": -13.2554,
+   "role": "ROADM"
+  },
+  "Kanel": {
+   "lat": 15.492,
+   "lon": -13.176,
+   "role": "ILA"
+  },
+  "Bakel": {
+   "lat": 14.903,
+   "lon": -12.458,
+   "role": "ILA"
+  },
+  "Touba": {
+   "lat": 14.85,
+   "lon": -15.8833,
+   "role": "ROADM"
+  },
+  "Diourbel": {
+   "lat": 14.655,
+   "lon": -16.2314,
+   "role": "ILA"
+  },
+  "Linguere": {
+   "lat": 15.395,
+   "lon": -15.119,
+   "role": "ILA"
+  },
+  "Ranerou": {
+   "lat": 15.3,
+   "lon": -13.9667,
+   "role": "ILA"
+  },
+  "Ziguinchor": {
+   "lat": 12.5833,
+   "lon": -16.2719,
+   "role": "ROADM"
+  },
+  "Nioro du Rip": {
+   "lat": 13.75,
+   "lon": -15.8,
+   "role": "ILA"
+  },
+  "Bounkiling": {
+   "lat": 13.042,
+   "lon": -15.7,
+   "role": "ILA"
+  },
+  "Kolda": {
+   "lat": 12.8833,
+   "lon": -14.95,
+   "role": "ROADM"
+  },
+  "Tanaff": {
+   "lat": 12.73,
+   "lon": -15.58,
+   "role": "ILA"
+  },
+  "Velingara": {
+   "lat": 13.15,
+   "lon": -14.1167,
+   "role": "ILA"
+  },
+  "Kedougou": {
+   "lat": 12.5556,
+   "lon": -12.1744,
+   "role": "ROADM"
+  },
+  "Dialakoto": {
+   "lat": 13.3333,
+   "lon": -13.3,
+   "role": "ILA"
+  },
+  "Mako": {
+   "lat": 12.867,
+   "lon": -12.35,
+   "role": "ILA"
+  }
+ },
+ "oms": {
+  "Dakar-Kaolack": {
+   "axis": "sud",
+   "cities": [
+    "Dakar",
+    "Mbour",
+    "Fatick",
+    "Kaolack"
+   ],
+   "km": 222,
+   "spans": [
+    {
+     "from": "Dakar",
+     "to": "Mbour",
+     "km": 85,
+     "loss_db": 19.7,
+     "inv_gsnr": 0.0015346169827992941
+    },
+    {
+     "from": "Mbour",
+     "to": "Fatick",
+     "km": 75,
+     "loss_db": 17.5,
+     "inv_gsnr": 0.0005355243659917472
+    },
+    {
+     "from": "Fatick",
+     "to": "Kaolack",
+     "km": 62,
+     "loss_db": 14.64,
+     "inv_gsnr": 0.00031766993412213687
+    }
+   ],
+   "gsnr_line_db": 26.22,
+   "gsnr_trx_db": 25.77
+  },
+  "Kaolack-Tambacounda": {
+   "axis": "sud",
+   "cities": [
+    "Kaolack",
+    "Kaffrine",
+    "Koungheul",
+    "Tambacounda"
+   ],
+   "km": 268,
+   "spans": [
+    {
+     "from": "Kaolack",
+     "to": "Kaffrine",
+     "km": 68,
+     "loss_db": 15.96,
+     "inv_gsnr": 0.0011668096170609629
+    },
+    {
+     "from": "Kaffrine",
+     "to": "Koungheul",
+     "km": 92,
+     "loss_db": 21.24,
+     "inv_gsnr": 0.000856209561617309
+    },
+    {
+     "from": "Koungheul",
+     "to": "Tambacounda",
+     "km": 108,
+     "loss_db": 24.76,
+     "inv_gsnr": 0.0014925852266047118
+    }
+   ],
+   "gsnr_line_db": 24.54,
+   "gsnr_trx_db": 24.24
+  },
+  "Tambacounda-Kidira": {
+   "axis": "sud",
+   "cities": [
+    "Tambacounda",
+    "Goudiry",
+    "Kidira"
+   ],
+   "km": 200,
+   "spans": [
+    {
+     "from": "Tambacounda",
+     "to": "Goudiry",
+     "km": 112,
+     "loss_db": 25.64,
+     "inv_gsnr": 0.0024603676041476275
+    },
+    {
+     "from": "Goudiry",
+     "to": "Kidira",
+     "km": 88,
+     "loss_db": 20.36,
+     "inv_gsnr": 0.0008281487046122053
+    }
+   ],
+   "gsnr_line_db": 24.83,
+   "gsnr_trx_db": 24.5
+  },
+  "Dakar-Thies": {
+   "axis": "nord",
+   "cities": [
+    "Dakar",
+    "Thies"
+   ],
+   "km": 72,
+   "spans": [
+    {
+     "from": "Dakar",
+     "to": "Thies",
+     "km": 72,
+     "loss_db": 16.84,
+     "inv_gsnr": 0.0012473835142429433
+    }
+   ],
+   "gsnr_line_db": 29.04,
+   "gsnr_trx_db": 28.23
+  },
+  "Thies-Saint-Louis": {
+   "axis": "nord",
+   "cities": [
+    "Thies",
+    "Louga",
+    "Saint-Louis"
+   ],
+   "km": 176,
+   "spans": [
+    {
+     "from": "Thies",
+     "to": "Louga",
+     "km": 98,
+     "loss_db": 22.56,
+     "inv_gsnr": 0.001766037820686164
+    },
+    {
+     "from": "Louga",
+     "to": "Saint-Louis",
+     "km": 78,
+     "loss_db": 18.16,
+     "inv_gsnr": 0.0006383249793207679
+    }
+   ],
+   "gsnr_line_db": 26.19,
+   "gsnr_trx_db": 25.75
+  },
+  "Saint-Louis-Matam": {
+   "axis": "nord",
+   "cities": [
+    "Saint-Louis",
+    "Richard-Toll",
+    "Ndioum",
+    "Thilogne",
+    "Matam"
+   ],
+   "km": 389,
+   "spans": [
+    {
+     "from": "Saint-Louis",
+     "to": "Richard-Toll",
+     "km": 106,
+     "loss_db": 24.32,
+     "inv_gsnr": 0.0020137242498623874
+    },
+    {
+     "from": "Richard-Toll",
+     "to": "Ndioum",
+     "km": 115,
+     "loss_db": 26.3,
+     "inv_gsnr": 0.0018588521993537855
+    },
+    {
+     "from": "Ndioum",
+     "to": "Thilogne",
+     "km": 104,
+     "loss_db": 23.88,
+     "inv_gsnr": 0.0014118760685356297
+    },
+    {
+     "from": "Thilogne",
+     "to": "Matam",
+     "km": 64,
+     "loss_db": 15.08,
+     "inv_gsnr": 0.00035192404050774645
+    }
+   ],
+   "gsnr_line_db": 22.49,
+   "gsnr_trx_db": 22.3
+  },
+  "Matam-Kidira": {
+   "axis": "nord",
+   "cities": [
+    "Matam",
+    "Kanel",
+    "Bakel",
+    "Kidira"
+   ],
+   "km": 227,
+   "spans": [
+    {
+     "from": "Matam",
+     "to": "Kanel",
+     "km": 61,
+     "loss_db": 14.42,
+     "inv_gsnr": 0.0011297959146727976
+    },
+    {
+     "from": "Kanel",
+     "to": "Bakel",
+     "km": 96,
+     "loss_db": 22.12,
+     "inv_gsnr": 0.0010884005051274217
+    },
+    {
+     "from": "Bakel",
+     "to": "Kidira",
+     "km": 70,
+     "loss_db": 16.4,
+     "inv_gsnr": 0.0004181349660251619
+    }
+   ],
+   "gsnr_line_db": 25.79,
+   "gsnr_trx_db": 25.38
+  },
+  "Thies-Touba": {
+   "axis": "centre",
+   "cities": [
+    "Thies",
+    "Diourbel",
+    "Touba"
+   ],
+   "km": 142,
+   "spans": [
+    {
+     "from": "Thies",
+     "to": "Diourbel",
+     "km": 82,
+     "loss_db": 19.04,
+     "inv_gsnr": 0.0014288939585111037
+    },
+    {
+     "from": "Diourbel",
+     "to": "Touba",
+     "km": 60,
+     "loss_db": 14.2,
+     "inv_gsnr": 0.0002890144286464857
+    }
+   ],
+   "gsnr_line_db": 27.65,
+   "gsnr_trx_db": 27.04
+  },
+  "Touba-Kaolack": {
+   "axis": "centre",
+   "cities": [
+    "Touba",
+    "Kaolack"
+   ],
+   "km": 118,
+   "spans": [
+    {
+     "from": "Touba",
+     "to": "Kaolack",
+     "km": 118,
+     "loss_db": 26.96,
+     "inv_gsnr": 0.002811900830398939
+    }
+   ],
+   "gsnr_line_db": 25.51,
+   "gsnr_trx_db": 25.13
+  },
+  "Touba-Matam": {
+   "axis": "centre",
+   "cities": [
+    "Touba",
+    "Linguere",
+    "Ranerou",
+    "Matam"
+   ],
+   "km": 315,
+   "spans": [
+    {
+     "from": "Touba",
+     "to": "Linguere",
+     "km": 108,
+     "loss_db": 24.76,
+     "inv_gsnr": 0.0021428906011200584
+    },
+    {
+     "from": "Linguere",
+     "to": "Ranerou",
+     "km": 115,
+     "loss_db": 26.3,
+     "inv_gsnr": 0.0018657765751529712
+    },
+    {
+     "from": "Ranerou",
+     "to": "Matam",
+     "km": 92,
+     "loss_db": 21.24,
+     "inv_gsnr": 0.0008891210174114322
+    }
+   ],
+   "gsnr_line_db": 23.1,
+   "gsnr_trx_db": 22.87
+  },
+  "Kaolack-Ziguinchor": {
+   "axis": "casamance",
+   "cities": [
+    "Kaolack",
+    "Nioro du Rip",
+    "Bounkiling",
+    "Ziguinchor"
+   ],
+   "km": 269,
+   "spans": [
+    {
+     "from": "Kaolack",
+     "to": "Nioro du Rip",
+     "km": 62,
+     "loss_db": 14.64,
+     "inv_gsnr": 0.0011402497875611685
+    },
+    {
+     "from": "Nioro du Rip",
+     "to": "Bounkiling",
+     "km": 112,
+     "loss_db": 25.64,
+     "inv_gsnr": 0.0017704673305054368
+    },
+    {
+     "from": "Bounkiling",
+     "to": "Ziguinchor",
+     "km": 95,
+     "loss_db": 21.9,
+     "inv_gsnr": 0.001015732235929396
+    }
+   ],
+   "gsnr_line_db": 24.06,
+   "gsnr_trx_db": 23.79
+  },
+  "Ziguinchor-Kolda": {
+   "axis": "casamance",
+   "cities": [
+    "Ziguinchor",
+    "Tanaff",
+    "Kolda"
+   ],
+   "km": 187,
+   "spans": [
+    {
+     "from": "Ziguinchor",
+     "to": "Tanaff",
+     "km": 95,
+     "loss_db": 21.9,
+     "inv_gsnr": 0.0017021585083949501
+    },
+    {
+     "from": "Tanaff",
+     "to": "Kolda",
+     "km": 92,
+     "loss_db": 21.24,
+     "inv_gsnr": 0.000898001054770322
+    }
+   ],
+   "gsnr_line_db": 25.85,
+   "gsnr_trx_db": 25.44
+  },
+  "Kolda-Tambacounda": {
+   "axis": "casamance",
+   "cities": [
+    "Kolda",
+    "Velingara",
+    "Tambacounda"
+   ],
+   "km": 217,
+   "spans": [
+    {
+     "from": "Kolda",
+     "to": "Velingara",
+     "km": 112,
+     "loss_db": 25.64,
+     "inv_gsnr": 0.0024490632418447465
+    },
+    {
+     "from": "Velingara",
+     "to": "Tambacounda",
+     "km": 105,
+     "loss_db": 24.1,
+     "inv_gsnr": 0.0014235132073714264
+    }
+   ],
+   "gsnr_line_db": 24.12,
+   "gsnr_trx_db": 23.84
+  },
+  "Tambacounda-Kedougou": {
+   "axis": "antenne",
+   "cities": [
+    "Tambacounda",
+    "Dialakoto",
+    "Mako",
+    "Kedougou"
+   ],
+   "km": 236,
+   "spans": [
+    {
+     "from": "Tambacounda",
+     "to": "Dialakoto",
+     "km": 78,
+     "loss_db": 18.16,
+     "inv_gsnr": 0.0013899526312133525
+    },
+    {
+     "from": "Dialakoto",
+     "to": "Mako",
+     "km": 88,
+     "loss_db": 20.36,
+     "inv_gsnr": 0.0008799122206704687
+    },
+    {
+     "from": "Mako",
+     "to": "Kedougou",
+     "km": 70,
+     "loss_db": 16.4,
+     "inv_gsnr": 0.00042166995204309535
+    }
+   ],
+   "gsnr_line_db": 25.7,
+   "gsnr_trx_db": 25.3
+  }
+ },
+ "validation": [
+  {
+   "path": "Dakar-Kidira sud",
+   "recomposed_db": 20.25,
+   "gnpy_db": 20.18
+  },
+  {
+   "path": "Dakar-Kidira via Touba",
+   "recomposed_db": 19.68,
+   "gnpy_db": 19.6
+  }
+ ]
+}

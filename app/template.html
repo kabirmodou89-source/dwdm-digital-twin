@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DWDM Digital Twin · NOC Sénégal · Ing. Kabir KA</title>
+<meta name="author" content="Ing. Kabir KA">
+<meta name="claude:search" content="Écran de supervision interactif d'un réseau optique DWDM fictif au Sénégal, entre Dakar et Kidira. On coupe ou dégrade une fibre sur la carte et on voit la protection, les alarmes, le GSNR et le spectre réagir en temps réel. Thème sombre façon centre de supervision réseau (NOC).">
+<style>
+:root{
+  --bg:#070b14; --panel:#0d1424; --panel2:#111a2e; --line:#1e2a44; --ink:#e6edf7; --ink2:#8fa0bd; --ink3:#5c6c8a;
+  --south:#338ced; --north:#f08a3c; --ok:#22c55e; --warn:#f5b301; --crit:#ef4444; --info:#38bdf8; --accent:#7dd3fc;
+  --mono: ui-monospace, "JetBrains Mono", "Fira Code", Consolas, monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:13px/1.4 "Inter","Segoe UI",system-ui,sans-serif}
+body{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+header{display:flex;align-items:center;gap:16px;padding:10px 16px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#0c1426,#080d18)}
+.author{font:600 11px "Inter","Segoe UI",sans-serif;color:#7dd3fc;border:1px solid #2a3b60;border-radius:999px;padding:2px 9px;margin-left:8px;vertical-align:middle;letter-spacing:.3px}
+.wm{position:absolute;right:14px;bottom:10px;font:700 13px "Inter","Segoe UI",sans-serif;color:#7dd3fc55;letter-spacing:1.5px;pointer-events:none;z-index:3}
+.logo{width:30px;height:30px;border-radius:7px;background:conic-gradient(from 200deg,var(--south),var(--accent),var(--north),var(--south));box-shadow:0 0 18px #338ced66}
+h1{font-size:16px;margin:0;letter-spacing:.3px}
+h1 small{display:block;font-size:11px;color:var(--ink2);font-weight:400;letter-spacing:0}
+.hstat{display:flex;gap:8px;margin-left:auto;align-items:center;flex-wrap:wrap}
+.pill{font:600 11px var(--mono);padding:5px 9px;border-radius:999px;border:1px solid var(--line);background:#0b1222;color:var(--ink2);white-space:nowrap}
+.pill b{color:var(--ink)}
+.pill.ok{border-color:#22c55e55;color:#86efac}.pill.warn{border-color:#f5b30166;color:#fde68a}.pill.crit{border-color:#ef444477;color:#fca5a5;animation:blink 1s infinite}
+@keyframes blink{50%{background:#3b0d0d}}
+button{font:600 12px "Inter","Segoe UI",sans-serif;color:var(--ink);background:#14203a;border:1px solid #2a3b60;border-radius:8px;padding:6px 10px;cursor:pointer}
+button:hover{background:#1b2b4d;border-color:#3d5687}
+button.primary{background:#1d4ed8;border-color:#3b82f6}
+button.primary:hover{background:#2563eb}
+button.danger{background:#3a1218;border-color:#7f1d1d;color:#fecaca}
+button.ghost{background:transparent}
+button.on{background:#123a2a;border-color:#22c55e;color:#bbf7d0}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(520px,1.2fr) minmax(600px,1fr);grid-template-rows:auto minmax(0,1fr);gap:12px;padding:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;min-height:0}
+.ph{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);background:var(--panel2)}
+.ph h2{font-size:12px;margin:0;text-transform:uppercase;letter-spacing:1px;color:var(--ink2)}
+.ph .sp{flex:1}
+.kpis{grid-column:1 / -1;display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 14px}
+.kpi .l{color:var(--ink2);font-size:11px;text-transform:uppercase;letter-spacing:.8px}
+.kpi .v{font:700 20px var(--mono);margin-top:2px}
+.kpi .s{color:var(--ink3);font-size:11px}
+#mapwrap{position:relative;flex:1;min-height:0}
+#map{width:100%;height:100%;display:block}
+.toolbar{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px;border-top:1px solid var(--line);background:#0a1120;align-items:center}
+.toolbar .hint{color:var(--ink3);font-size:11px;margin-left:auto}
+.right{display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:12px;min-height:0}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{color:var(--ink3);font-weight:600;text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+td{padding:6px 8px;border-bottom:1px solid #152038;font-family:var(--mono);white-space:nowrap}
+tr.svc{cursor:pointer}
+tr.svc:hover td{background:#111c33}
+tr.svc.sel td{background:#13244a}
+.sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.st{font:700 10px var(--mono);padding:2px 6px;border-radius:5px}
+.st.ok{background:#0f2e1d;color:#86efac}.st.warn{background:#3a2e05;color:#fde68a}.st.crit{background:#3b0d0d;color:#fca5a5}.st.prot{background:#2a1a05;color:#fdba74}
+.route{font-family:var(--mono);font-size:11px;color:var(--ink2);white-space:normal;max-width:260px}
+#log{flex:1;overflow:auto;font:12px var(--mono);padding:4px 0}
+.ev{display:grid;grid-template-columns:70px 48px 1fr;gap:8px;padding:4px 12px;border-bottom:1px dashed #142039}
+.ev .t{color:var(--ink3)}
+.sev{font-weight:700;font-size:10px;padding:1px 4px;border-radius:4px;text-align:center;height:fit-content}
+.sev.CRIT{background:#7f1d1d;color:#fee2e2}.sev.MAJ{background:#7c2d12;color:#ffedd5}.sev.MIN{background:#713f12;color:#fef3c7}.sev.INFO{background:#0c4a6e;color:#e0f2fe}.sev.OK{background:#14532d;color:#dcfce7}
+.ev.new{animation:flash 1.2s}
+@keyframes flash{from{background:#1e3a8a55}to{background:transparent}}
+.bottom{display:grid;grid-template-columns:1fr 1fr;gap:12px;min-height:0}
+canvas{display:block;width:100%}
+#tip{position:absolute;pointer-events:none;background:#0b1326f2;border:1px solid #2a3b60;border-radius:8px;padding:8px 10px;font:12px var(--mono);color:var(--ink);display:none;z-index:5;min-width:200px;box-shadow:0 8px 24px #0008}
+#tip b{color:var(--accent)}
+#menu{position:absolute;display:none;z-index:6;background:#0b1326;border:1px solid #2a3b60;border-radius:10px;padding:6px;box-shadow:0 10px 30px #000a;min-width:210px}
+#menu .mt{font:600 11px var(--mono);color:var(--ink2);padding:4px 8px 6px}
+#menu button{display:block;width:100%;text-align:left;margin:2px 0}
+.banner{position:absolute;left:40%;top:14px;transform:translateX(-50%);background:#1a0b0e;border:1px solid #ef4444;border-radius:10px;padding:8px 14px;font:600 12px var(--mono);color:#fecaca;display:none;z-index:4;box-shadow:0 0 30px #ef444455;max-width:80%;text-align:center}
+.banner.okb{background:#071d12;border-color:#22c55e;color:#bbf7d0;box-shadow:0 0 30px #22c55e44}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11px;color:var(--ink2);padding:6px 12px;border-top:1px solid var(--line);background:#0a1120}
+.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.sub{font-size:11px;color:var(--ink3);padding:6px 12px}
+footer{color:var(--ink3);font-size:11px;padding:0 16px 10px}
+.left{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:12px;min-height:0}
+.cls{font:700 10px var(--mono);padding:2px 6px;border-radius:5px;border:1px solid}
+.cls.DIA{color:#e0f2fe;border-color:#7dd3fc;background:#0c2a40}.cls.OR{color:#fde68a;border-color:#ca8a04;background:#2a2105}
+.cls.ARG{color:#e5e7eb;border-color:#9ca3af;background:#1f2430}.cls.CUI{color:#fdba74;border-color:#9a3412;background:#2a1408}
+.fd{display:grid;grid-template-columns:1fr 250px;min-height:0}
+.fdinfo{border-left:1px solid var(--line);padding:8px 12px;font:12px var(--mono);color:var(--ink2);line-height:1.6}
+.fdinfo b{color:var(--ink)} .fdinfo .big{font-size:18px;color:#fca5a5;font-weight:700}
+@media (max-height:950px),(max-width:1500px){
+  body{height:auto;overflow:auto}
+  main{grid-template-columns:1fr;grid-template-rows:auto}
+  .kpis{grid-template-columns:repeat(3,1fr)}
+  .left{grid-template-rows:auto auto}
+  #mapwrap{min-height:560px}
+  .right{grid-template-rows:auto auto 380px}
+}
+select{background:#0b1222;color:var(--ink);border:1px solid #2a3b60;border-radius:6px;padding:4px 6px;font:12px var(--mono)}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"></div>
+  <h1>DWDM Digital Twin · NOC Sénégal <span class="author">par Ing. Kabir KA</span><small>Backbone national fictif · 11 ROADM · GNPy · plan de contrôle ASON · Fiber Doctor (OTDR)</small></h1>
+  <div class="hstat">
+    <span class="pill" id="clock">--:--:--</span>
+    <span class="pill" id="pAlarms">Alarmes <b>0</b></span>
+    <span class="pill ok" id="pNet">RÉSEAU NOMINAL</span>
+    <button id="bMode" class="ghost" title="Retour automatique sur la route nominale après réparation">Mode : réversible</button>
+    <button id="bDemo" class="primary">▶ Scénario démo</button>
+    <button id="bReset">Réinitialiser</button>
+  </div>
+</header>
+
+<main>
+  <section class="kpis">
+    <div class="kpi"><div class="l">Services en service</div><div class="v" id="kUp">–</div><div class="s" id="kUpS"></div></div>
+    <div class="kpi"><div class="l">Capacité livrée</div><div class="v" id="kCap">–</div><div class="s" id="kCapS"></div></div>
+    <div class="kpi"><div class="l">Marge minimale</div><div class="v" id="kMin">–</div><div class="s" id="kMinS"></div></div>
+    <div class="kpi"><div class="l">GSNR Dakar → Kidira</div><div class="v" id="kDK">–</div><div class="s" id="kDKS"></div></div>
+    <div class="kpi"><div class="l">Longueurs d'onde</div><div class="v" id="kLam">–</div><div class="s">sur 62 canaux 75 GHz par OMS</div></div>
+    <div class="kpi"><div class="l">Fibre en défaut</div><div class="v" id="kCut">0</div><div class="s" id="kCutS">aucune coupure</div></div>
+  </section>
+
+  <div class="left">
+  <section class="panel">
+    <div class="ph"><h2>Topologie · état temps réel</h2><span class="sp"></span><span class="sub" style="padding:0">Cliquez sur une fibre pour la couper, la dégrader ou la réparer</span></div>
+    <div id="mapwrap">
+      <svg id="map" viewBox="0 0 1000 760" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="banner" id="banner"></div>
+      <div class="wm">© ING. KABIR KA · DWDM DIGITAL TWIN</div>
+      <div id="tip"></div>
+      <div id="menu"></div>
+
+    </div>
+    <div class="legend">
+        <span><i style="background:#338ced"></i>Axe sud Dakar–Kidira</span>
+        <span><i style="background:#f08a3c"></i>Route nord (fleuve)</span>
+        <span><i style="background:#14b8a6"></i>Centre / Ferlo (Touba)</span>
+        <span><i style="background:#8b5cf6"></i>Casamance</span>
+        <span><i style="background:#ec4899"></i>Antenne Kédougou (non protégée)</span>
+        <span><i style="background:var(--warn)"></i>Fibre dégradée &nbsp; <i style="background:var(--crit)"></i>coupée</span>
+        <span>■ ROADM &nbsp; ○ amplificateur (ILA) &nbsp; ⋯ trafic actif</span>
+      </div>
+    <div class="toolbar">
+      <button class="danger" data-act="cut" data-span="Kaffrine|Koungheul">✂ Couper Kaffrine–Koungheul</button>
+      <button class="danger" data-act="cut" data-span="Linguere|Ranerou">✂ Couper Linguère–Ranérou</button>
+      <button class="danger" data-act="cut" data-span="Dialakoto|Mako">✂ Couper Dialakoto–Mako</button>
+      <button data-act="age" data-span="Thies|Diourbel">⚠ Vieillissement Thiès–Diourbel</button>
+      <button data-act="repairall">🛠 Tout réparer</button>
+      <span class="hint">Télémétrie toutes les secondes</span>
+    </div>
+  </section>
+  <section class="panel">
+    <div class="ph"><h2>Fiber Doctor · surveillance OTDR</h2><span class="sp"></span><span class="route" id="fdName"></span></div>
+    <div class="fd"><canvas id="otdr" height="150"></canvas><div class="fdinfo" id="fdInfo"></div></div>
+  </section>
+  </div>
+
+  <section class="right">
+    <div class="panel">
+      <div class="ph"><h2>Planification · demandes de trafic</h2><span class="sp"></span><button id="bReplan">↻ Re-planifier</button></div>
+      <table>
+        <thead><tr><th>Service</th><th>Classe</th><th>Demande</th><th>Route active</th><th>GSNR</th><th>Format</th><th>Marge</th><th>État</th></tr></thead>
+        <tbody id="svcBody"></tbody>
+      </table>
+      <div class="sub" id="planNote"></div>
+    </div>
+    <div class="bottom">
+      <div class="panel">
+        <div class="ph"><h2>Supervision · GSNR mesuré</h2><span class="sp"></span><span class="route" id="trendName"></span></div>
+        <canvas id="trend" height="170"></canvas>
+      </div>
+      <div class="panel">
+        <div class="ph"><h2>Spectre bande C</h2><span class="sp"></span><select id="omsSel"></select></div>
+        <canvas id="spec" height="170"></canvas>
+      </div>
+    </div>
+    <div class="panel" style="min-height:0">
+      <div class="ph"><h2>Journal d'événements et alarmes</h2><span class="sp"></span><button class="ghost" id="bClear">Effacer</button></div>
+      <div id="log"></div>
+    </div>
+  </section>
+</main>
+<footer><b style="color:#8fa0bd">© 2026 Ing. Kabir KA</b> · Ingénieur télécom, réseaux optiques · Projet open source « DWDM Digital Twin » · <span id="foot"></span></footer>
+
+<script>
+const D = /*__TWIN_DATA__*/null;
+const GEO = /*__GEO__*/null;
+
+// ------------------------------------------------------------------ modèle
+const FORMATS = [ // seuil = OSNR requis + 2 dB de marge système (dans 0,1 nm)
+  {name:"400G 16QAM", rate:400, thr:26},
+  {name:"200G QPSK",  rate:200, thr:18},
+  {name:"100G QPSK",  rate:100, thr:14},
+];
+// Classes de service ASON (modèle simplifié, inspiré des classes Diamant/Or/Argent/Cuivre des réseaux ASON/WSON)
+const CLS = {
+  DIA: {name:"DIAMANT", prot:true,  rer:true,  desc:"Protection 1+1 permanente (50 ms) + rerouting ASON en cas de double défaut"},
+  OR:  {name:"OR",      prot:true,  rer:false, desc:"Protection 1+1 (50 ms), pas de rerouting"},
+  ARG: {name:"ARGENT",  prot:false, rer:true,  desc:"Rerouting ASON seul (≈ 2 s), aucune ressource réservée"},
+  CUI: {name:"CUIVRE",  prot:false, rer:false, desc:"Ni protection ni rerouting : réparation manuelle"},
+};
+const DEMANDS = [
+  {id:"S1", a:"Dakar", z:"Kidira",      gbps:400, cls:"DIA", label:"Corridor Mali",     color:"#7dd3fc"},
+  {id:"S2", a:"Dakar", z:"Touba",       gbps:400, cls:"DIA", label:"Touba",             color:"#34d399"},
+  {id:"S3", a:"Dakar", z:"Ziguinchor",  gbps:200, cls:"OR",  label:"Casamance",         color:"#a78bfa"},
+  {id:"S4", a:"Dakar", z:"Saint-Louis", gbps:400, cls:"OR",  label:"Nord",              color:"#5eead4"},
+  {id:"S5", a:"Dakar", z:"Tambacounda", gbps:200, cls:"ARG", label:"Est",               color:"#facc15"},
+  {id:"S6", a:"Dakar", z:"Matam",       gbps:200, cls:"ARG", label:"Fleuve",            color:"#fb923c"},
+  {id:"S7", a:"Tambacounda", z:"Kedougou", gbps:100, cls:"ARG", label:"Mines Kédougou", color:"#f472b6"},
+  {id:"S8", a:"Ziguinchor", z:"Kidira", gbps:100, cls:"CUI", label:"Transit Casamance–Mali", color:"#c4b5fd"},
+  {id:"S9", a:"Touba", z:"Kaolack",     gbps:200, cls:"OR",  label:"Centre",            color:"#fde68a"},
+];
+const AXCOL = {sud:"#338ced", nord:"#f08a3c", centre:"#14b8a6", casamance:"#8b5cf6", antenne:"#ec4899"};
+const NICE = {Thies:"Thiès", Linguere:"Linguère", Ranerou:"Ranérou", Velingara:"Vélingara", Kedougou:"Kédougou"};
+const nice = c => NICE[c] || c;
+const lin = db => Math.pow(10, db/10), dB = x => 10*Math.log10(x);
+const INV_END = 1/lin(D.end_osnr_db);
+
+// spans : clé "A|B" (ordre du fichier)
+const SPANS = {}; const SPAN_LIST = [];
+for (const [name,o] of Object.entries(D.oms)) {
+  o.name = name; o.a = o.cities[0]; o.z = o.cities[o.cities.length-1];
+  o.spans.forEach(s => { s.key = s.from+"|"+s.to; s.oms = name; s.extra = 0; s.cut = false; s.aging = 0;
+                          s.meas = s.loss_db; SPANS[s.key] = s; SPAN_LIST.push(s); });
+}
+// Fiber Doctor : position (pseudo-aléatoire, reproductible) des épissures, des défauts et des contraintes par span
+function rng(seed) { let x = 0; for (const c of seed) x = (x * 31 + c.charCodeAt(0)) >>> 0; return () => ((x = (x * 1664525 + 1013904223) >>> 0) / 4294967296); }
+for (const s of SPAN_LIST) {
+  const r = rng(s.key); s.faultKm = +(s.km * (0.15 + 0.7 * r())).toFixed(2); s.degKm = +(s.km * (0.1 + 0.8 * r())).toFixed(2);
+  s.splices = []; for (let x = 2 + 3 * r(); x < s.km - 1; x += 3.5 + 2.5 * r()) s.splices.push([x, 0.02 + 0.06 * r()]);
+}
+let fdSpan = null;
+const spanKey = (a,b) => SPANS[a+"|"+b] ? a+"|"+b : b+"|"+a;
+const omsDown = o => o.spans.some(s => s.cut);
+const omsInv  = o => o.spans.reduce((t,s) => t + s.inv_gsnr * lin(s.extra), 0);
+
+// graphe ROADM
+const ROADMS = Object.keys(D.sites).filter(k => D.sites[k].role === "ROADM");
+function allPaths(a, z) {
+  const res = [];
+  (function dfs(n, seen, path) {
+    if (n === z) { res.push(path.slice()); return; }
+    for (const o of Object.values(D.oms)) {
+      let nx = null;
+      if (o.a === n) nx = o.z; else if (o.z === n) nx = o.a;
+      if (nx && !seen.has(nx)) { seen.add(nx); path.push(o.name); dfs(nx, seen, path); path.pop(); seen.delete(nx); }
+    }
+  })(a, new Set([a]), []);
+  return res.sort((p,q) => km(p) - km(q));
+}
+const km = p => p.reduce((t,n) => t + D.oms[n].km, 0);
+const pathGsnr = p => dB(1 / (p.reduce((t,n) => t + omsInv(D.oms[n]), 0) + INV_END));
+const pathUp = p => p.every(n => !omsDown(D.oms[n]));
+function pathNodes(p, a) { const out=[a]; let cur=a; for (const n of p){const o=D.oms[n]; cur = o.a===cur?o.z:o.a; out.push(cur);} return out; }
+function pathCities(p, a) { const out=[a]; let cur=a; for (const n of p){const o=D.oms[n]; const c = o.a===cur? o.cities : o.cities.slice().reverse(); out.push(...c.slice(1)); cur=c[c.length-1];} return out; }
+const short = c => nice(c).replace("Tambacounda","Tamba").replace("Saint-Louis","St-Louis").replace("Ziguinchor","Zig.");
+
+// ------------------------------------------------------------------ planification
+let plan = [];
+function choose(gsnrW, gsnrB, gbps) {
+  // format le plus performant qui passe sur la route nominale ET la route de secours
+  // puis le moins de longueurs d'onde possible, et à nombre égal le format le plus robuste
+  const g = Math.min(gsnrW, gsnrB ?? gsnrW);
+  const ok = FORMATS.filter(f => g >= f.thr).map(f => ({f, n: Math.ceil(gbps / f.rate)}));
+  ok.sort((a, b) => a.n - b.n || a.f.rate - b.f.rate);
+  return ok[0] || null;
+}
+function replan(silent) {
+  const used = {}; Object.keys(D.oms).forEach(n => used[n] = new Set());
+  plan = DEMANDS.map(d => {
+    const paths = allPaths(d.a, d.z);
+    const W = paths[0];
+    const B = CLS[d.cls].prot ? (paths.find(p => p.every(n => !W.includes(n))) || null) : null;
+    const gW = pathGsnr(W), gB = B ? pathGsnr(B) : null;
+    const ch = choose(gW, gB, d.gbps);
+    // allocation spectrale first-fit, continuité de longueur d'onde (nominal et secours réservés)
+    const slots = [];
+    if (ch) for (let k = 0; k < ch.n; k++) {
+      for (let s = 0; s < 62; s++) {
+        const all = [...W, ...(B||[])];
+        if (all.every(n => !used[n].has(s))) { all.forEach(n => used[n].add(s)); slots.push(s); break; }
+      }
+    }
+    return {...d, W, B, R: null, gW, gB, ch, slots, role: "W", state: "ok", hist: [], since: 0};
+  });
+  if (!silent) log("INFO", `Planification : ${plan.length} services routés, formats choisis pour passer aussi sur la route de secours.`);
+  renderTable();
+}
+
+// ------------------------------------------------------------------ état / événements
+let revertive = true, t0 = Date.now(), alarms = new Map();
+const pending = [];
+function later(ms, fn) { pending.push(setTimeout(fn, ms)); }
+function stamp() { const d = new Date(); return d.toTimeString().slice(0,8); }
+function log(sev, msg) {
+  const el = document.createElement("div"); el.className = "ev new";
+  el.innerHTML = `<span class="t">${stamp()}</span><span class="sev ${sev}">${sev}</span><span>${msg}</span>`;
+  const L = document.getElementById("log"); L.prepend(el);
+  while (L.children.length > 200) L.lastChild.remove();
+}
+function banner(msg, ok) {
+  const b = document.getElementById("banner"); b.textContent = msg; b.className = "banner" + (ok ? " okb" : "");
+  b.style.display = "block"; clearTimeout(banner.t); banner.t = setTimeout(() => b.style.display = "none", 5000);
+}
+function raise(id, sev, msg) { if (!alarms.has(id)) { alarms.set(id, sev); log(sev, msg); } }
+function clear(id, msg) { if (alarms.has(id)) { alarms.delete(id); if (msg) log("OK", msg); } }
+
+const cur = s => s.role === "W" ? s.W : s.role === "B" ? s.B : s.R;
+const roleName = r => r === "W" ? "nominale" : r === "B" ? "de secours" : "restaurée";
+function evaluate() {
+  for (const s of plan) {
+    if (!s.ch) { s.state = "crit"; continue; }
+    if (s.state === "switching") continue;
+    const p = cur(s);
+    const up = p && pathUp(p);
+    s.g = up ? pathGsnr(p) : null;
+    if (!up) {
+      raise("LOS-"+s.id, "CRIT", `${s.id} ${s.a}→${s.z} : perte de signal (LOS) sur la route ${roleName(s.role)}.`);
+      // 1) protection : bascule sur la route pré-calculée (nominale ou secours) en 50 ms
+      const alt = CLS[s.cls].prot ? [["W", s.W], ["B", s.B]].find(([r, q]) => r !== s.role && q && pathUp(q)) : null;
+      if (alt) {
+        s.state = "switching";
+        later(50, () => {
+          s.role = alt[0]; s.state = s.role === "W" ? "ok" : "prot"; clear("LOS-"+s.id);
+          const ng = pathGsnr(cur(s));
+          log("MAJ", `${s.id} protégé en 48 ms → ${pathNodes(cur(s), s.a).map(short).join(" › ")} · GSNR ${ng.toFixed(1)} dB · marge ${(ng - s.ch.f.thr).toFixed(1)} dB.`);
+          banner(`PROTECTION ACTIVE · ${s.id} ${s.a} → ${s.z} basculé sur la route ${roleName(s.role)} en 48 ms`);
+          refresh();
+        });
+        continue;
+      }
+      // 2) rerouting ASON : le plan de contrôle calcule une nouvelle route (CSPF sous contrainte de GSNR) puis la signale
+      if (CLS[s.cls].rer) {
+        const cands = allPaths(s.a, s.z).filter(q => pathUp(q));
+        const R = cands.find(q => pathGsnr(q) >= s.ch.f.thr);
+        if (R) {
+          s.state = "switching";
+          log("INFO", `ASON · ${s.id} (${CLS[s.cls].name}) : ${s.B ? "double défaut, protection épuisée" : "défaut sur la route"} → calcul CSPF (contrainte GSNR ≥ ${s.ch.f.thr} dB, ${cands.length} route(s) candidate(s)).`);
+          later(700, () => log("INFO", `ASON · ${s.id} : signalisation RSVP-TE (PATH/RESV) sur ${pathNodes(R, s.a).length} ROADM, réservation λ et réglage des WSS…`));
+          later(2100, () => {
+            if (!pathUp(R)) { s.state = "down"; return; }
+            s.R = R; s.role = "R"; s.state = "rest"; clear("LOS-"+s.id); clear("DOWN-"+s.id);
+            const ng = pathGsnr(R);
+            log("MAJ", `ASON · ${s.id} rerouté en 2,1 s → ${pathNodes(R, s.a).map(short).join(" › ")} · GSNR ${ng.toFixed(1)} dB · marge ${(ng - s.ch.f.thr).toFixed(1)} dB.`);
+            banner(`ASON · ${s.id} ${s.a} → ${s.z} rerouté en 2,1 s`);
+            refresh();
+          });
+          continue;
+        }
+        if (cands.length && !alarms.has("DOWN-"+s.id))
+          log("MAJ", `ASON · ${s.id} : ${cands.length} route(s) disponible(s) mais GSNR insuffisant pour ${s.ch.f.name} (meilleur ${Math.max(...cands.map(pathGsnr)).toFixed(1)} dB < ${s.ch.f.thr} dB). Rerouting refusé.`);
+      }
+      s.state = "down";
+      const why = !CLS[s.cls].prot && !CLS[s.cls].rer ? "classe CUIVRE, ni protection ni rerouting" :
+                  allPaths(s.a, s.z).some(pathUp) ? "aucune route ne respecte le seuil de GSNR" : "aucune route physique disponible";
+      raise("DOWN-"+s.id, "CRIT", `${s.id} ${s.a}→${s.z} HORS SERVICE : ${why}.`);
+      continue;
+    }
+    clear("LOS-"+s.id); clear("DOWN-"+s.id, `${s.id} ${s.a}→${s.z} rétabli.`);
+    const m = s.g - s.ch.f.thr;
+    if (m < 0) raise("MRG0-"+s.id, "CRIT", `${s.id} : GSNR ${s.g.toFixed(1)} dB sous le seuil ${s.ch.f.name} (${s.ch.f.thr} dB). Erreurs post-FEC probables.`);
+    else clear("MRG0-"+s.id, `${s.id} : GSNR repassé au-dessus du seuil.`);
+    if (m >= 0 && m < 1) raise("MRG1-"+s.id, "MIN", `${s.id} : marge faible (${m.toFixed(2)} dB < 1 dB). Surveiller la tendance.`);
+    else if (m >= 1) clear("MRG1-"+s.id, `${s.id} : marge revenue au-dessus de 1 dB.`);
+    if (s.role !== "W" && (revertive || s.role === "R") && pathUp(s.W)) {
+      if (!s.wtr) { s.wtr = true; log("INFO", `${s.id} : route nominale réparée, attente avant retour (WTR, accéléré à 5 s).`);
+        later(5000, () => { s.wtr = false; if (pathUp(s.W) && s.role !== "W") { s.role = "W"; s.state = "ok"; log("OK", `${s.id} revenu sur la route nominale (mode réversible).`); banner(`${s.id} revenu sur la route nominale`, true); refresh(); } }); }
+    }
+    if (s.role === "W") s.state = m < 0 ? "crit" : m < 1 ? "warn" : "ok";
+    else s.state = s.role === "B" ? "prot" : "rest";
+  }
+}
+
+// ------------------------------------------------------------------ actions
+function cutSpan(key) {
+  const s = SPANS[key]; if (s.cut) return; s.cut = true;
+  raise("LOS-SPAN-"+key, "CRIT", `Coupure fibre ${nice(s.from)} – ${nice(s.to)} (${s.km} km, OMS ${s.oms}) : LOS sur les amplis aval.`);
+  banner(`COUPURE FIBRE ${nice(s.from)} – ${nice(s.to)} · OMS ${s.oms} hors service`);
+  fdSpan = key; s.fdState = "mesure";
+  log("INFO", `Fiber Doctor · OTDR lancé depuis ${nice(s.from)} sur ${nice(s.from)} – ${nice(s.to)} (1625 nm, hors bande trafic, impulsion 1 µs).`);
+  later(3000, () => { if (!s.cut) return; s.fdState = "localisé";
+    log("MAJ", `Fiber Doctor · coupure localisée à ${s.faultKm.toFixed(2)} km de ${nice(s.from)} (${(s.km - s.faultKm).toFixed(2)} km de ${nice(s.to)}), précision ±10 m. Équipe d'intervention à dépêcher.`);
+    drawOTDR(); });
+  refresh();
+}
+function repairSpan(key) {
+  const s = SPANS[key]; const was = s.cut || s.extra > 0;
+  s.cut = false; s.extra = 0; s.aging = 0; s.fdWarned = false; s.fdState = null;
+  clear("LOS-SPAN-"+key); clear("DEG-SPAN-"+key);
+  if (was) log("OK", `Fibre ${nice(s.from)} – ${nice(s.to)} réparée · Fiber Doctor : nouvelle trace OTDR conforme à la référence.`);
+  refresh();
+}
+function degrade(key, db) {
+  const s = SPANS[key]; s.extra += db; fdSpan = key;
+  log("MAJ", `Fiber Doctor · événement de perte de ${s.extra.toFixed(1)} dB localisé à ${s.degKm.toFixed(2)} km de ${nice(s.from)} (courbure ou connecteur sale probable).`);
+  raise("DEG-SPAN-"+key, "MAJ", `Perte anormale sur ${nice(s.from)} – ${nice(s.to)} : +${s.extra.toFixed(1)} dB (courbure, connecteur sale ?).`);
+  refresh();
+}
+function age(key) {
+  const s = SPANS[key]; s.aging = s.aging ? 0 : 0.06;
+  log(s.aging ? "INFO" : "OK", s.aging ? `Dégradation lente injectée sur ${nice(s.from)} – ${nice(s.to)} (+0,06 dB/s, vieillissement accéléré).` : `Dégradation lente arrêtée sur ${nice(s.from)} – ${nice(s.to)}.`);
+}
+
+// ------------------------------------------------------------------ carte
+const svg = document.getElementById("map");
+const X0=-17.7, X1=-11.45, Y0=12.2, Y1=16.95;
+const px = lon => 30 + (lon - X0) / (X1 - X0) * 940;
+const py = lat => 740 - (lat - Y0) / (Y1 - Y0) * 710;
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); (parent||svg).appendChild(e); return e; };
+function drawBase() {
+  const defs = el("defs", {});
+  defs.innerHTML = `<filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#0f1a30" stroke-width="1"/></pattern>`;
+  el("rect", {x:0,y:0,width:1000,height:760,fill:"url(#grid)"});
+  for (const [code, polys] of Object.entries(GEO)) {
+    const d = polys.map(r => "M" + r.map(([x,y]) => px(x).toFixed(1)+","+py(y).toFixed(1)).join("L") + "Z").join("");
+    el("path", {d, fill: code==="SEN" ? "#0f1b33" : "#0a1224", stroke: code==="SEN" ? "#2b4170" : "#16223b", "stroke-width": code==="SEN"?1.4:1});
+  }
+  const lab = (t,x,y) => { const e = el("text", {x:px(x), y:py(y), fill:"#2f4066", "font-size":13, "font-weight":700, "letter-spacing":2}); e.textContent = t; };
+  lab("MAURITANIE",-14.6,16.85); lab("MALI",-11.95,13.9); lab("GAMBIE",-15.6,13.42); lab("GUINÉE",-13.2,12.32); lab("OCÉAN",-17.65,13.6); lab("ATLANTIQUE",-17.65,13.45);
+}
+const spanEls = {}, flowEls = [];
+function drawNet() {
+  const gSpans = el("g", {}), gFlow = el("g", {}), gNodes = el("g", {});
+  for (const s of SPAN_LIST) {
+    const a = D.sites[s.from], b = D.sites[s.to];
+    const g = el("g", {class:"span", style:"cursor:pointer"}, gSpans);
+    const hit = el("line", {x1:px(a.lon),y1:py(a.lat),x2:px(b.lon),y2:py(b.lat),stroke:"transparent","stroke-width":18}, g);
+    const ln = el("line", {x1:px(a.lon),y1:py(a.lat),x2:px(b.lon),y2:py(b.lat),"stroke-width":4,"stroke-linecap":"round", filter:"url(#glow)"}, g);
+    const mx = (px(a.lon)+px(b.lon))/2, my = (py(a.lat)+py(b.lat))/2;
+    const x = el("text", {x:mx, y:my+6, "text-anchor":"middle", "font-size":20, fill:"#ef4444", "font-weight":900, style:"display:none"}, g); x.textContent = "✕";
+    const kmT = el("text", {x:mx, y:my-8, "text-anchor":"middle", "font-size":10, fill:"#5c6c8a", "font-family":"monospace"}, g); kmT.textContent = s.km+" km";
+    spanEls[s.key] = {ln, x, kmT};
+    g.addEventListener("mousemove", e => showTip(e, s));
+    g.addEventListener("mouseleave", () => tip.style.display = "none");
+    g.addEventListener("click", e => openMenu(e, s));
+  }
+  window.gFlow = gFlow;
+  for (const [name, site] of Object.entries(D.sites)) {
+    const x = px(site.lon), y = py(site.lat);
+    if (site.role === "ROADM") {
+      el("rect", {x:x-9,y:y-9,width:18,height:18,rx:4,fill:"#0b1326",stroke:"#7dd3fc","stroke-width":2, filter:"url(#glow)"}, gNodes);
+      el("rect", {x:x-4,y:y-4,width:8,height:8,rx:1.5,fill:"#7dd3fc"}, gNodes);
+    } else el("circle", {cx:x,cy:y,r:5.5,fill:"#0b1326",stroke:"#9fb3d6","stroke-width":2}, gNodes);
+    const off = {Dakar:[-12,-14,"end"],Thies:[10,-12,"start"],Mbour:[0,20,"middle"],Fatick:[0,20,"middle"],Kaolack:[-12,18,"end"],
+      Kaffrine:[0,20,"middle"],Koungheul:[0,-14,"middle"],Tambacounda:[14,-10,"start"],Goudiry:[-8,-12,"end"],Kidira:[14,5,"start"],
+      Louga:[10,4,"start"],"Saint-Louis":[-14,-8,"end"],"Richard-Toll":[0,-14,"middle"],Ndioum:[0,-14,"middle"],Thilogne:[10,-8,"start"],
+      Matam:[-14,0,"end"],Kanel:[10,8,"start"],Bakel:[10,4,"start"],Touba:[0,-14,"middle"],Diourbel:[0,18,"middle"],
+      Linguere:[0,-12,"middle"],Ranerou:[0,-12,"middle"],Ziguinchor:[0,26,"middle"],"Nioro du Rip":[10,4,"start"],
+      Bounkiling:[10,4,"start"],Kolda:[0,26,"middle"],Tanaff:[0,18,"middle"],Velingara:[0,18,"middle"],
+      Kedougou:[0,26,"middle"],Dialakoto:[10,-4,"start"],Mako:[-10,4,"end"]}[name] || [10,4,"start"];
+    const t = el("text", {x:x+off[0], y:y+off[1], "text-anchor":off[2], fill: site.role==="ROADM" ? "#e6edf7" : "#8fa0bd",
+      "font-size": site.role==="ROADM" ? 13 : 11, "font-weight": site.role==="ROADM" ? 700 : 400}, gNodes);
+    t.textContent = nice(name);
+  }
+}
+function paintNet() {
+  for (const s of SPAN_LIST) {
+    const e = spanEls[s.key];
+    const base = AXCOL[D.oms[s.oms].axis];
+    e.ln.setAttribute("stroke", s.cut ? "#ef4444" : s.extra >= 1 ? "#f5b301" : base);
+    e.ln.setAttribute("stroke-dasharray", s.cut ? "6 6" : "none");
+    e.ln.setAttribute("opacity", s.cut ? 0.9 : 1);
+    e.x.style.display = s.cut ? "block" : "none";
+  }
+  // flux de trafic : un trait animé par service actif
+  window.gFlow.innerHTML = "";
+  plan.forEach((s, i) => {
+    if (!s.ch || s.state === "down" || s.state === "switching") return;
+    const p = cur(s); if (!p) return;
+    const cities = pathCities(p, s.a);
+    const off = (i - 2.5) * 2.2;
+    const d = cities.map((c, k) => (k ? "L" : "M") + (px(D.sites[c].lon)+off).toFixed(1) + "," + (py(D.sites[c].lat)+off).toFixed(1)).join("");
+    el("path", {d, fill:"none", stroke:s.color, "stroke-width":1.6, "stroke-dasharray":"2 10", opacity:0.95, class:"flow"}, window.gFlow)
+      .innerHTML = `<animate attributeName="stroke-dashoffset" from="24" to="0" dur="${0.6+0.1*i}s" repeatCount="indefinite"/>`;
+  });
+}
+const tip = document.getElementById("tip"), menu = document.getElementById("menu"), wrap = document.getElementById("mapwrap");
+function showTip(e, s) {
+  const r = wrap.getBoundingClientRect();
+  const c = dB(1/(s.inv_gsnr*lin(s.extra)));
+  tip.innerHTML = `<b>${nice(s.from)} → ${nice(s.to)}</b><br>OMS ${s.oms}<br>Longueur ${s.km} km · G.652<br>Perte prévue ${s.loss_db.toFixed(1)} dB<br>Perte mesurée ${s.cut ? "—  (LOS)" : s.meas.toFixed(2)+" dB"}<br>Contribution GSNR ${s.cut ? "—" : c.toFixed(1)+" dB"}<br>État : ${s.cut ? "<span style='color:#fca5a5'>COUPÉE</span>" : s.extra > 0 ? "<span style='color:#fde68a'>DÉGRADÉE (+"+s.extra.toFixed(1)+" dB)</span>" : "<span style='color:#86efac'>NORMALE</span>"}`;
+  tip.style.display = "block"; tip.style.left = (e.clientX - r.left + 14) + "px"; tip.style.top = (e.clientY - r.top + 14) + "px";
+}
+function openMenu(e, s) {
+  e.stopPropagation(); tip.style.display = "none"; fdSpan = s.key; drawOTDR();
+  const r = wrap.getBoundingClientRect();
+  menu.innerHTML = `<div class="mt">${nice(s.from)} – ${nice(s.to)} · ${s.km} km</div>
+    <button class="danger" data-m="cut">✂ Couper la fibre</button>
+    <button data-m="deg">⚠ Ajouter +3 dB de perte</button>
+    <button data-m="age">⏳ ${s.aging ? "Arrêter" : "Lancer"} la dégradation lente</button>
+    <button data-m="rep">🛠 Réparer</button>`;
+  menu.style.display = "block";
+  menu.style.left = Math.min(e.clientX - r.left, r.width - 230) + "px"; menu.style.top = Math.min(e.clientY - r.top, r.height - 170) + "px";
+  menu.onclick = ev => { const m = ev.target.dataset.m; if (!m) return; menu.style.display = "none";
+    if (m==="cut") cutSpan(s.key); if (m==="deg") degrade(s.key, 3); if (m==="age") age(s.key); if (m==="rep") repairSpan(s.key); };
+}
+document.addEventListener("click", () => menu.style.display = "none");
+
+// ------------------------------------------------------------------ tableau
+let selected = "S1";
+function renderTable() {
+  const tb = document.getElementById("svcBody"); tb.innerHTML = "";
+  for (const s of plan) {
+    const tr = document.createElement("tr"); tr.className = "svc" + (s.id === selected ? " sel" : "");
+    const p = cur(s);
+    const nodes = p ? pathNodes(p, s.a).map(short).join("›") : "—";
+    const g = s.g, m = (g != null && s.ch) ? g - s.ch.f.thr : null;
+    const st = {ok:["ok","EN SERVICE"], warn:["warn","MARGE FAIBLE"], crit:["crit", s.ch ? "SOUS SEUIL" : "INFAISABLE"], prot:["prot","PROTÉGÉ"], rest:["prot","RESTAURÉ"], down:["crit","HORS SERVICE"], switching:["crit","BASCULE…"]}[s.state];
+    tr.innerHTML = `<td><span class="sw" style="background:${s.color}"></span>${s.id} ${short(s.a)}→${short(s.z)}</td>
+      <td><span class="cls ${s.cls}" title="${CLS[s.cls].desc}">${CLS[s.cls].name}</span></td><td>${s.gbps}G</td><td class="route">${nodes}${s.role!=="W" ? " <span style='color:#fdba74'>(" + (s.role==="B" ? "secours" : "restauré") + ")</span>" : ""}${!s.B && CLS[s.cls].prot ? " <span style='color:#f9a8d4'>· pas de route disjointe</span>" : ""}</td>
+      <td>${g != null && s.state!=="down" ? g.toFixed(1)+" dB" : "—"}</td>
+      <td>${s.ch ? s.ch.n+"×"+s.ch.f.name : "—"}</td>
+      <td style="color:${m==null?'#5c6c8a':m<0?'#fca5a5':m<1?'#fde68a':'#86efac'}">${m!=null && s.state!=="down" ? (m>=0?"+":"")+m.toFixed(1)+" dB" : "—"}</td>
+      <td><span class="st ${st[0]}">${st[1]}</span></td>`;
+    tr.onclick = () => { selected = s.id; renderTable(); };
+    tb.appendChild(tr);
+  }
+  const s1 = plan.find(p => p.id === "S1");
+  document.getElementById("planNote").textContent =
+    `Règle de planification : le moins de longueurs d'onde possible, avec un format qui passe à la fois sur la route nominale et sur la route de secours disjointe (seuil = OSNR requis + 2 dB de marge système). ` +
+    `Ex. ${s1.id} : ${s1.gbps}G demandés, GSNR ${s1.gW.toFixed(1)} dB nominal / ${s1.gB.toFixed(1)} dB secours → ${s1.ch.n}×${s1.ch.f.name}. ` +
+    `Classes ASON : DIAMANT = 1+1 + rerouting, OR = 1+1, ARGENT = rerouting seul, CUIVRE = aucun mécanisme. Survolez une classe pour le détail.`;
+}
+
+// ------------------------------------------------------------------ KPI
+function kpis() {
+  const up = plan.filter(s => s.state !== "down" && s.state !== "switching" && s.ch);
+  document.getElementById("kUp").textContent = `${up.length}/${plan.length}`;
+  document.getElementById("kUpS").textContent = `${plan.filter(s=>s.role!=="W" && s.state!=="down").length} hors route nominale · ${plan.filter(s=>s.role==="R").length} reroutés par ASON`;
+  const cap = up.reduce((t,s) => t + Math.min(s.gbps, s.ch.n * s.ch.f.rate), 0);
+  document.getElementById("kCap").textContent = cap + "G";
+  document.getElementById("kCapS").textContent = `demandé : ${plan.reduce((t,s)=>t+s.gbps,0)}G`;
+  const ms = up.filter(s => s.g != null).map(s => ({m: s.g - s.ch.f.thr, s}));
+  const mn = ms.sort((a,b) => a.m - b.m)[0];
+  const k = document.getElementById("kMin");
+  k.textContent = mn ? (mn.m >= 0 ? "+" : "") + mn.m.toFixed(1) + " dB" : "—";
+  k.style.color = !mn ? "" : mn.m < 0 ? "#fca5a5" : mn.m < 1 ? "#fde68a" : "#86efac";
+  document.getElementById("kMinS").textContent = mn ? `${mn.s.id} ${short(mn.s.a)}→${short(mn.s.z)} (${mn.s.ch.f.name})` : "";
+  const s1 = plan.find(p => p.id === "S1");
+  document.getElementById("kDK").textContent = s1.g != null && s1.state !== "down" ? s1.g.toFixed(1) + " dB" : "—";
+  document.getElementById("kDKS").textContent = s1.state === "down" ? "hors service" : "route " + roleName(s1.role) + " · " + pathNodes(cur(s1), s1.a).map(short).join("›");
+  const lam = new Set(); plan.forEach(s => s.slots.forEach(x => lam.add(s.id+x)));
+  document.getElementById("kLam").textContent = lam.size;
+  const cuts = SPAN_LIST.filter(s => s.cut);
+  document.getElementById("kCut").textContent = cuts.length;
+  document.getElementById("kCut").style.color = cuts.length ? "#fca5a5" : "";
+  document.getElementById("kCutS").textContent = cuts.length ? cuts.map(s => nice(s.from)+"–"+nice(s.to)).join(", ") : "aucune coupure";
+  const na = alarms.size, crit = [...alarms.values()].includes("CRIT");
+  const pa = document.getElementById("pAlarms"); pa.innerHTML = `Alarmes <b>${na}</b>`; pa.className = "pill" + (crit ? " crit" : na ? " warn" : "");
+  const pn = document.getElementById("pNet");
+  const deg = plan.some(s => s.state !== "ok");
+  pn.textContent = plan.some(s => s.state === "down") ? "SERVICE INTERROMPU" : plan.some(s => s.state === "prot" || s.state === "rest") ? "PROTECTION / RESTAURATION" : deg ? "DÉGRADÉ" : "RÉSEAU NOMINAL";
+  pn.className = "pill " + (plan.some(s => s.state === "down") ? "crit" : deg ? "warn" : "ok");
+}
+
+// ------------------------------------------------------------------ graphiques (canvas)
+function setupCanvas(c) { const r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1, h = +c.getAttribute("height");
+  c.width = r.width * dpr; c.height = h * dpr; const x = c.getContext("2d"); x.setTransform(dpr,0,0,dpr,0,0); return [x, r.width, h]; }
+function drawTrend() {
+  const s = plan.find(p => p.id === selected); const c = document.getElementById("trend");
+  const [x, W, H] = setupCanvas(c);
+  document.getElementById("trendName").textContent = `${s.id} ${short(s.a)}→${short(s.z)} · ${s.ch ? s.ch.f.name : ""}`;
+  const L = 44, R = 10, T = 10, B = 22, lo = 10, hi = 30;
+  const Y = v => T + (hi - Math.max(lo, Math.min(hi, v))) / (hi - lo) * (H - T - B);
+  x.font = "10px monospace"; x.fillStyle = "#5c6c8a"; x.strokeStyle = "#16223b"; x.lineWidth = 1;
+  for (let v = lo; v <= hi; v += 5) { x.beginPath(); x.moveTo(L, Y(v)); x.lineTo(W - R, Y(v)); x.stroke(); x.fillText(v + " dB", 4, Y(v) + 3); }
+  x.fillText("-120 s", L, H - 6); x.fillText("maintenant", W - R - 58, H - 6);
+  if (s.ch) { x.setLineDash([5,4]); x.strokeStyle = "#ef4444aa"; x.beginPath(); x.moveTo(L, Y(s.ch.f.thr)); x.lineTo(W-R, Y(s.ch.f.thr)); x.stroke();
+    x.setLineDash([]); x.fillStyle = "#fca5a5"; x.fillText("seuil " + s.ch.f.name, W - R - 110, Y(s.ch.f.thr) - 4); }
+  const h = s.hist, n = 120;
+  x.strokeStyle = s.color; x.lineWidth = 2; x.beginPath(); let started = false;
+  h.forEach((v, i) => { const xx = L + (W - L - R) * (i + n - h.length) / (n - 1);
+    if (v == null) { started = false; return; } if (!started) { x.moveTo(xx, Y(v)); started = true; } else x.lineTo(xx, Y(v)); });
+  x.stroke();
+  const last = h[h.length - 1];
+  if (last != null) { x.fillStyle = s.color; x.font = "bold 12px monospace"; x.fillText(last.toFixed(2) + " dB", W - R - 70, T + 12); }
+}
+function drawSpec() {
+  const sel = document.getElementById("omsSel").value; const c = document.getElementById("spec");
+  const [x, W, H] = setupCanvas(c); const o = D.oms[sel];
+  const L = 8, R = 8, T = 14, B = 22, n = 62, bw = (W - L - R) / n;
+  x.fillStyle = "#5c6c8a"; x.font = "10px monospace";
+  x.fillText("191,4 THz", L, H - 6); x.fillText("196,1 THz", W - R - 56, H - 6);
+  const down = omsDown(o);
+  for (let k = 0; k < n; k++) {
+    let svc = null, lit = false;
+    for (const s of plan) { if (!s.slots.includes(k)) continue;
+      const onW = s.W.includes(sel), onB = s.B && s.B.includes(sel);
+      if (onW || onB) { svc = s; lit = ((s.role === "W" && onW) || (s.role === "B" && onB)) && s.state !== "down" && !down; } }
+    const xx = L + k * bw;
+    if (!svc) { x.fillStyle = "#101a2e"; x.fillRect(xx + 1, H - B - 6, bw - 2, 6); continue; }
+    if (lit) {
+      const hgt = (H - T - B) * (0.72 + 0.05 * Math.sin(Date.now()/700 + k) + 0.03 * Math.random());
+      const gr = x.createLinearGradient(0, H - B - hgt, 0, H - B); gr.addColorStop(0, svc.color); gr.addColorStop(1, svc.color + "22");
+      x.fillStyle = gr; x.fillRect(xx + 1, H - B - hgt, bw - 2, hgt);
+    } else { x.strokeStyle = svc.color + "99"; x.setLineDash([3,3]); x.strokeRect(xx + 1.5, T + 30, bw - 3, H - T - B - 30); x.setLineDash([]); }
+  }
+  x.fillStyle = down ? "#fca5a5" : "#8fa0bd"; x.font = "11px monospace";
+  x.fillText(down ? "OMS COUPÉE · plus aucune puissance optique" : "plein = canal allumé · pointillé = réservé (secours)", L, 11);
+}
+
+function otdrTrace(s, live) {
+  // niveau de rétrodiffusion (dB, aller simple) le long du span
+  const pts = [], step = s.km / 400; let lvl = -0.5, si = 0;
+  for (let x = 0; x <= s.km + 6; x += step) {
+    if (x <= s.km) {
+      while (si < s.splices.length && s.splices[si][0] <= x) { lvl -= s.splices[si][1]; si++; }
+      let v = lvl - 0.22 * x;
+      if (live && s.extra > 0 && x >= s.degKm) v -= s.extra;
+      if (live && s.cut && x >= s.faultKm) v = null;
+      pts.push([x, v]);
+    } else pts.push([x, null]);
+  }
+  return pts;
+}
+function drawOTDR() {
+  const c = document.getElementById("otdr"); const [x, W, H] = setupCanvas(c);
+  const info = document.getElementById("fdInfo");
+  const s = SPANS[fdSpan || SPAN_LIST.find(q => q.cut || q.extra > 0)?.key || "Kaffrine|Koungheul"];
+  document.getElementById("fdName").textContent = `${nice(s.from)} → ${nice(s.to)} · ${s.km} km · OMS ${s.oms}`;
+  const L = 44, R = 10, T = 10, B = 22, floor = -(s.loss_db + 8);
+  const X = k => L + k / (s.km + 6) * (W - L - R), Y = v => T + (v / floor) * (H - T - B);
+  x.font = "10px monospace"; x.strokeStyle = "#16223b"; x.fillStyle = "#5c6c8a";
+  for (let v = 0; v >= floor; v -= 5) { x.beginPath(); x.moveTo(L, Y(v)); x.lineTo(W - R, Y(v)); x.stroke(); x.fillText(v + " dB", 2, Y(v) + 3); }
+  for (let k = 0; k <= s.km; k += 20) x.fillText(k + "", X(k) - 6, H - 6);
+  x.fillText("km", W - R - 16, H - 6);
+  const plot = (pts, col, w, dash) => { x.strokeStyle = col; x.lineWidth = w; x.setLineDash(dash || []); x.beginPath(); let on = false;
+    for (const [k, v] of pts) { if (v == null) { on = false; continue; } if (!on) { x.moveTo(X(k), Y(v)); on = true; } else x.lineTo(X(k), Y(v)); } x.stroke(); x.setLineDash([]); };
+  plot(otdrTrace(s, false), "#3b4a6b", 1.5, [4, 3]);
+  const live = otdrTrace(s, true);
+  plot(live, s.cut ? "#ef4444" : s.extra > 0 ? "#f5b301" : "#22c55e", 2);
+  // pics de Fresnel (connecteurs) et bruit après coupure
+  x.strokeStyle = "#9fb3d6"; x.lineWidth = 1.5; x.beginPath(); x.moveTo(X(0), Y(-0.5)); x.lineTo(X(0), Y(0) - 6); x.stroke();
+  if (s.cut) {
+    const vb = -0.5 - 0.22 * s.faultKm - s.splices.filter(q => q[0] < s.faultKm).reduce((t, q) => t + q[1], 0) - (s.extra > 0 && s.degKm < s.faultKm ? s.extra : 0);
+    x.strokeStyle = "#fca5a5"; x.beginPath(); x.moveTo(X(s.faultKm), Y(vb)); x.lineTo(X(s.faultKm), Y(vb) - 22); x.lineTo(X(s.faultKm) + 2, Y(floor * 0.95)); x.stroke();
+    x.strokeStyle = "#5c6c8a"; x.beginPath();
+    for (let k = s.faultKm; k < s.km + 6; k += s.km / 300) x.lineTo(X(k), Y(floor * (0.93 + 0.05 * Math.random())));
+    x.stroke();
+    x.fillStyle = "#fca5a5"; x.font = "bold 11px monospace"; x.fillText(`▼ coupure ${s.faultKm.toFixed(2)} km`, Math.min(X(s.faultKm) + 6, W - 150), T + 14);
+  } else {
+    const ve = -0.5 - s.loss_db + 1 - (s.extra || 0);
+    x.strokeStyle = "#9fb3d6"; x.beginPath(); x.moveTo(X(s.km), Y(ve)); x.lineTo(X(s.km), Y(ve) - 14); x.stroke();
+  }
+  if (!s.cut && s.extra > 0) { x.fillStyle = "#fde68a"; x.font = "bold 11px monospace"; x.fillText(`▼ +${s.extra.toFixed(2)} dB à ${s.degKm.toFixed(2)} km`, Math.min(X(s.degKm) + 6, W - 170), T + 14); }
+  x.fillStyle = "#5c6c8a"; x.font = "10px monospace"; x.textAlign = "right"; x.fillText("pointillé : référence · plein : trace actuelle", W - R, T + 2); x.textAlign = "left";
+  const meas = s.cut ? "—" : (s.loss_db + s.extra).toFixed(2) + " dB";
+  info.innerHTML = s.cut
+    ? `<div>État : <b style="color:#fca5a5">COUPURE</b></div><div class="big">${s.fdState === "localisé" ? s.faultKm.toFixed(2) + " km" : "mesure…"}</div><div>depuis <b>${nice(s.from)}</b>${s.fdState === "localisé" ? `<br>soit ${(s.km - s.faultKm).toFixed(2)} km de ${nice(s.to)}` : ""}</div><div>Réflexion fin de fibre : −14 dB</div><div>Action : <b>équipe + soudure</b></div>`
+    : s.extra > 0
+    ? `<div>État : <b style="color:#fde68a">DÉGRADÉE</b></div><div class="big" style="color:#fde68a">+${s.extra.toFixed(2)} dB</div><div>à <b>${s.degKm.toFixed(2)} km</b> de ${nice(s.from)}</div><div>Perte totale ${meas} (réf. ${s.loss_db.toFixed(2)})</div><div>Action : <b>inspection préventive</b></div>`
+    : `<div>État : <b style="color:#86efac">CONFORME</b></div><div>Perte totale ${meas}</div><div>Référence ${s.loss_db.toFixed(2)} dB</div><div>${s.splices.length} épissures, ${(0.22).toFixed(2)} dB/km</div><div>Dernier tir : il y a ${1 + (Date.now()/1000|0) % 15} min</div>`;
+}
+
+// ------------------------------------------------------------------ boucle de télémétrie
+function tick() {
+  document.getElementById("clock").textContent = stamp();
+  for (const s of SPAN_LIST) {
+    if (s.aging && !s.cut) { s.extra += s.aging;
+      if (s.extra >= 0.5 && !s.fdWarned) { s.fdWarned = true; fdSpan = s.key;
+        log("MIN", `Fiber Doctor · dérive détectée par comparaison à la trace de référence : +${s.extra.toFixed(2)} dB localisés à ${s.degKm.toFixed(2)} km de ${nice(s.from)}, avant tout impact trafic.`); }
+      if (s.extra >= 1 && !alarms.has("DEG-SPAN-"+s.key)) raise("DEG-SPAN-"+s.key, "MIN", `Dérive lente de perte sur ${nice(s.from)} – ${nice(s.to)} : +${s.extra.toFixed(1)} dB par rapport à la référence.`); }
+    s.meas = s.loss_db + s.extra + (Math.random() - 0.5) * 0.08;
+  }
+  evaluate();
+  for (const s of plan) {
+    const v = (s.state === "down" || s.state === "switching" || s.g == null) ? null : s.g + (Math.random() - 0.5) * 0.12;
+    s.hist.push(v); if (s.hist.length > 120) s.hist.shift();
+  }
+  renderTable(); kpis(); drawTrend(); drawSpec(); drawOTDR();
+  const sig = plan.map(s => s.role + s.state).join() + SPAN_LIST.map(s => s.cut ? 1 : s.extra >= 1 ? 2 : 0).join("");
+  if (sig !== tick.sig) { tick.sig = sig; paintNet(); }
+}
+function refresh() { evaluate(); paintNet(); renderTable(); kpis(); drawTrend(); drawSpec(); drawOTDR(); }
+
+// ------------------------------------------------------------------ démo scénarisée
+function demo() {
+  reset(true);
+  log("INFO", "▶ Scénario démo : coupure de l'axe sud, protection, double défaut et restauration, coupure d'une antenne, vieillissement, réparations.");
+  const steps = [
+    [1500,  () => { selected = "S1"; banner("Réseau nominal · 9 services en service", true); }],
+    [5000,  () => cutSpan("Kaffrine|Koungheul")],
+    [13000, () => { log("INFO", "Le corridor Mali passe maintenant par Thiès, Touba, le Ferlo et Matam."); cutSpan("Linguere|Ranerou"); }],
+    [22000, () => cutSpan("Dialakoto|Mako")],
+    [28000, () => { selected = "S2"; age("Thies|Diourbel"); }],
+    [44000, () => { age("Thies|Diourbel"); log("INFO", "Équipes d'intervention sur site : soudures en cours."); }],
+    [48000, () => { repairSpan("Kaffrine|Koungheul"); repairSpan("Linguere|Ranerou"); }],
+    [54000, () => { repairSpan("Dialakoto|Mako"); repairSpan("Thies|Diourbel"); }],
+    [62000, () => { selected = "S1"; banner("Fin du scénario · réseau revenu à l'état nominal", true); }],
+  ];
+  steps.forEach(([t, fn]) => later(t, () => { fn(); refresh(); }));
+}
+function reset(silent) {
+  pending.splice(0).forEach(clearTimeout);
+  SPAN_LIST.forEach(s => { s.cut = false; s.extra = 0; s.aging = 0; });
+  alarms.clear(); replan(true);
+  if (!silent) log("INFO", "Réinitialisation : toutes les fibres réparées, plan recalculé.");
+  refresh();
+}
+
+// ------------------------------------------------------------------ init
+drawBase(); drawNet();
+const sel = document.getElementById("omsSel");
+Object.keys(D.oms).forEach(n => { const o = document.createElement("option"); o.value = n; o.textContent = n.replace("Thies","Thiès"); sel.appendChild(o); });
+sel.value = "Dakar-Thies"; sel.onchange = drawSpec;
+document.getElementById("bMode").onclick = e => { revertive = !revertive; e.target.textContent = "Mode : " + (revertive ? "réversible" : "non réversible");
+  log("INFO", `Mode de protection : ${revertive ? "réversible (retour sur la route nominale après WTR)" : "non réversible (le trafic reste sur la route de secours)"}.`); };
+document.getElementById("bDemo").onclick = demo;
+document.getElementById("bReset").onclick = () => reset(false);
+document.getElementById("bReplan").onclick = () => { replan(false); refresh(); };
+document.getElementById("bClear").onclick = () => document.getElementById("log").innerHTML = "";
+document.querySelectorAll(".toolbar [data-act]").forEach(b => b.onclick = e => { e.stopPropagation();
+  const k = b.dataset.span ? spanKey(...b.dataset.span.split("|")) : null;
+  if (b.dataset.act === "cut") cutSpan(k); if (b.dataset.act === "age") age(k);
+  if (b.dataset.act === "repairall") { SPAN_LIST.forEach(s => (s.cut || s.extra) && repairSpan(s.key)); } });
+document.getElementById("foot").textContent =
+  `Modèle : contributions de bruit par span extraites de ${D.generated_with}, recomposées en linéaire. ` +
+  D.validation.map(v => `Validation ${v.path} : ${v.recomposed_db} dB (jumeau) vs ${v.gnpy_db} dB (GNPy)`).join(" · ") +
+  `. Réseau, longueurs et télémétrie fictifs. Dégradation d'un span : sa contribution ASE croît comme la perte ajoutée.`;
+replan(true);
+log("INFO", `Jumeau numérique chargé : ${ROADMS.length} ROADM, ${SPAN_LIST.length} spans G.652, ${Object.keys(D.oms).length} OMS.`);
+log("INFO", `Planification initiale : ${plan.length} demandes, route de secours disjointe réservée quand la topologie le permet.`);
+refresh();
+setInterval(tick, 1000);
+if (location.hash === "#demo") demo();
+window.addEventListener("resize", () => { drawTrend(); drawSpec(); drawOTDR(); });
+</script>
+</body>
+</html>
