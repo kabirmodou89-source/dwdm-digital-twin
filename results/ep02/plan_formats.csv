@@ -1,0 +1,10 @@
+service,a,z,demande_gbps,classe,route_nominale,km_nominal,gsnr_nominal_db,gsnr_nominal_pire_canal_db,route_secours,km_secours,gsnr_secours_db,format_nominal_seul,lambdas_nominal_seul,passe_en_secours,format_robuste,lambdas_robuste,marge_nominal_db,marge_secours_db
+S1,Dakar,Kidira,400,DIAMANT,Dakar > Kaolack > Tambacounda > Kidira,690,20.18,20.14,Dakar > Thies > Touba > Matam > Kidira,756,19.6,200G QPSK,2,True,200G QPSK,2,2.18,1.6
+S2,Dakar,Touba,400,DIAMANT,Dakar > Thies > Touba,214,24.9,24.86,Dakar > Kaolack > Touba,340,22.6,200G QPSK,2,True,200G QPSK,2,6.9,4.6
+S3,Dakar,Ziguinchor,200,OR,Dakar > Kaolack > Ziguinchor,491,21.79,21.75,Dakar > Thies > Touba > Kaolack > Tambacounda > Kolda > Ziguinchor,1004,17.81,200G QPSK,1,False,100G QPSK,2,7.79,3.81
+S4,Dakar,Saint-Louis,400,OR,Dakar > Thies > Saint-Louis,248,24.06,24.03,Dakar > Kaolack > Touba > Matam > Saint-Louis,1044,17.81,200G QPSK,2,False,100G QPSK,4,10.06,3.81
+S5,Dakar,Tambacounda,200,ARGENT,Dakar > Kaolack > Tambacounda,490,22.08,22.03,Dakar > Thies > Touba > Matam > Kidira > Tambacounda,956,18.41,200G QPSK,1,True,200G QPSK,1,4.08,0.41
+S6,Dakar,Matam,200,ARGENT,Dakar > Thies > Touba > Matam,529,20.86,20.81,Dakar > Kaolack > Tambacounda > Kidira > Matam,917,19.09,200G QPSK,1,True,200G QPSK,1,2.86,1.09
+S7,Tambacounda,Kedougou,100,ARGENT,Tambacounda > Kedougou,236,25.3,25.26,aucune (antenne),,,100G QPSK,1,True,100G QPSK,1,11.3,
+S8,Ziguinchor,Kidira,100,CUIVRE,Ziguinchor > Kolda > Tambacounda > Kidira,604,19.92,19.88,Ziguinchor > Kaolack > Touba > Matam > Kidira,929,18.29,100G QPSK,1,True,100G QPSK,1,5.92,4.29
+S9,Touba,Kaolack,200,OR,Touba > Kaolack,118,25.13,25.09,Touba > Thies > Dakar > Kaolack,436,22.38,200G QPSK,1,True,200G QPSK,1,7.13,4.38

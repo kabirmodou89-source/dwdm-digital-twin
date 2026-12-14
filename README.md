@@ -33,7 +33,7 @@ Certains sites d'amplification (Thilogne, Kanel, Ranérou, Dialakoto, Mako…) g
 | # | Épisode | État |
 |---|---|---|
 | 1 | Concevoir le réseau et calculer le GSNR/OSNR, en nominal et après coupure | ✅ |
-| 2 | Choisir le format (100G / 200G / 400G) de chaque demande, en nominal et en secours | ⏳ |
+| 2 | Choisir le format (100G / 200G / 400G) de chaque demande, en nominal et en secours | ✅ |
 | 3 | Ingénierie : puissance optimale, flexgrid, vieillissement fibre, marges de fin de vie | ⏳ |
 | 4 | Simuler la télémétrie (compteurs PM, injection de pannes et de dégradations) | ⏳ |
 | 5 | Superviser avec Prometheus et Grafana (dashboards, alarmes) | ⏳ |
@@ -48,6 +48,7 @@ git clone https://github.com/kabirmodou89-source/dwdm-digital-twin.git
 cd dwdm-digital-twin
 ./setup_kali.sh          # crée .venv et installe GNPy
 ./run_ep01.sh            # épisode 1 : calcul + figures
+./run_ep02.sh            # épisode 2 : formats nominal / secours
 ```
 
 Autre coupure : `./run_ep01.sh --cut Goudiry-Kidira`
@@ -85,6 +86,20 @@ GNPy de bout en bout est inférieur à 0,1 dB (vérifié par `app/export_twin.py
 ![GSNR par OMS](results/ep01/fig3_gsnr_par_oms.png)
 
 Détails : [`results/ep01/`](results/ep01/) et l'article [`docs/ep01/article.md`](docs/ep01/article.md).
+
+## Épisode 2 : résultats
+
+9 demandes, 2,2 Tb/s. Pour chacune, GNPy calcule le GSNR de la route nominale et de la route de secours disjointe.
+
+- **Aucune demande n'atteint le 400G** (meilleur GSNR 25,3 dB pour un seuil de 26 dB) : les 400G passent en 2 × 200G.
+- Choisir le format **sur la route nominale seule** : 12 longueurs d'onde, mais **S3 et S4 tombent** en cas de bascule
+  (secours à 17,8 dB pour un seuil 200G de 18 dB).
+- Choisir un format qui **tient aussi en secours** : 15 longueurs d'onde (+25 %), tout le trafic survit à une coupure.
+
+![GSNR nominal et secours](results/ep02/fig1_gsnr_nominal_secours.png)
+![Longueurs d'onde par stratégie](results/ep02/fig2_lambdas_strategies.png)
+
+Détails : [`results/ep02/`](results/ep02/) et l'article [`docs/ep02/article.md`](docs/ep02/article.md).
 
 ## Arborescence
 
