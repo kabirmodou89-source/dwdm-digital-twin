@@ -1,4 +1,6 @@
-# DWDM Digital Twin : de la planification à la supervision
+# TERANGA-NET : jumeau numérique d'un backbone DWDM national
+
+*De la planification à la supervision · par **Ing. Kabir KA***
 
 **Auteur : Ing. Kabir KA**, ingénieur télécom (planification, ingénierie et supervision de réseaux optiques).
 

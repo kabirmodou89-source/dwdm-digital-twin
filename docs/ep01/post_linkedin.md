@@ -6,7 +6,7 @@
 
 Et si on construisait le jumeau numérique d'un backbone optique sénégalais ? 🇸🇳
 
-Je lance une série en 8 épisodes : « DWDM Digital Twin, de la planification à la supervision ».
+Je lance une série en 8 épisodes : « TERANGA-NET, jumeau numérique d'un backbone DWDM : de la planification à la supervision ».
 Un réseau DWDM national fictif, de Dakar à Kidira et de Saint-Louis à Ziguinchor, entièrement simulé sur PC, avec des outils
 open source. Aucun matériel optique.
 
@@ -38,4 +38,4 @@ Le code est en open source, reproductible en 3 commandes sous Linux : lien en co
 
 Vous êtes ingénieur transmission ? Quel GSNR minimum visez-vous pour du 200G en exploitation ?
 
-#DWDM #Optique #Télécoms #GNPy #TelecomInfraProject #Sénégal #OpenSource #NetworkPlanning #Fibre
+#TERANGANET #DWDM #Optique #Télécoms #GNPy #TelecomInfraProject #Sénégal #OpenSource #NetworkPlanning #Fibre

@@ -1,6 +1,6 @@
 """Figures de l'épisode 1 (carte du réseau, évolution du GSNR, GSNR par OMS).
 
-Auteur : Ing. Kabir KA (2026) · DWDM Digital Twin · licence BSD 3-Clause
+Auteur : Ing. Kabir KA (2026) · TERANGA-NET · licence BSD 3-Clause
 """
 import json
 import sys
@@ -37,7 +37,7 @@ nom, rest = summary["dakar_kidira"]
 gsnr_oms = {r["oms"]: r for r in summary["oms"]}
 
 
-AUTHOR = "© Ing. Kabir KA · DWDM Digital Twin"
+AUTHOR = "© Ing. Kabir KA · TERANGA-NET"
 
 
 def sign(fig):
@@ -121,7 +121,7 @@ leg = [Line2D([], [], color=AXCOL[k], lw=3.2, label=AXLAB[k]) for k in AXCOL] + 
        Line2D([], [], marker="s", ls="", ms=10, mfc=INK, mec="white", label="Site ROADM"),
        Line2D([], [], marker="o", ls="", ms=7, mfc="white", mec=INK, mew=1.5, label="Amplificateur en ligne (ILA)")]
 ax.legend(handles=leg, loc="upper left", bbox_to_anchor=(1.01, 1.0), title=f"Dakar → Kidira : {nom['gsnr_01nm_db_mean']:.1f} dB nominal, {rest['gsnr_01nm_db_mean']:.1f} dB après coupure", title_fontsize=9, frameon=True, facecolor="white", edgecolor="#d0d0d0", fontsize=9.5)
-ax.set_title("DWDM Digital Twin — backbone optique national fictif du Sénégal",
+ax.set_title("TERANGA-NET — backbone optique national fictif du Sénégal",
              fontsize=15, fontweight="bold", color=INK, loc="left", pad=12)
 ax.text(0.0, -0.03, "Fibre G.652 · longueurs de span en km (fictives) · GSNR dans 0,1 nm calculé avec GNPy "
          "(Telecom Infra Project) · 62 canaux 64 GBd / 75 GHz · fond de carte Natural Earth", fontsize=8.5, color=INK2, transform=ax.transAxes, va="top")

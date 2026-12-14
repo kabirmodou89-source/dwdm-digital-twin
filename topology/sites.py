@@ -4,7 +4,7 @@ Toutes les distances sont FICTIVES mais réalistes : longueurs de fibre posée
 le long des routes nationales (≈ distance routière + 10 à 15 % de surlongueur).
 Coordonnées GPS approximatives des villes (utilisées pour la carte).
 
-Auteur : Ing. Kabir KA (2026) · DWDM Digital Twin · licence BSD 3-Clause
+Auteur : Ing. Kabir KA (2026) · TERANGA-NET · licence BSD 3-Clause
 """
 
 # name: (latitude, longitude, role)  role = "ROADM" ou "ILA"

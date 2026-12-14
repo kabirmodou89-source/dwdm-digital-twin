@@ -8,7 +8,7 @@ Calcule avec GNPy :
 Usage :  python episodes/ep01_gsnr/run_ep01.py [--cut Kaffrine-Koungheul]
 Sorties : results/ep01/*.csv, *.json et figures PNG.
 
-Auteur : Ing. Kabir KA (2026) · DWDM Digital Twin · licence BSD 3-Clause
+Auteur : Ing. Kabir KA (2026) · TERANGA-NET · licence BSD 3-Clause
 """
 import argparse
 import contextlib

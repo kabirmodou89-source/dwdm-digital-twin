@@ -1,6 +1,6 @@
 # Épisode 1 : un backbone DWDM Dakar → Kidira, du tracé au GSNR
 
-*Série « DWDM Digital Twin : de la planification à la supervision », épisode 1 sur 8, par **Ing. Kabir KA***
+*Série « TERANGA-NET : jumeau numérique d'un backbone DWDM, de la planification à la supervision », épisode 1 sur 8, par **Ing. Kabir KA***
 
 ## Pourquoi ce projet
 

@@ -6,7 +6,7 @@ le GSNR de n'importe quel chemin en additionnant ces contributions (les bruits
 s'additionnent en linéaire), plus l'OSNR des transpondeurs et des ROADM.
 Le script vérifie cette recomposition contre un calcul GNPy de bout en bout.
 
-Auteur : Ing. Kabir KA (2026) · DWDM Digital Twin · licence BSD 3-Clause
+Auteur : Ing. Kabir KA (2026) · TERANGA-NET · licence BSD 3-Clause
 """
 import json
 import sys

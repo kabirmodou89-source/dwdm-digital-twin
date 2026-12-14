@@ -4,7 +4,7 @@ Usage :
     python topology/build_topology.py                 # réseau nominal
     python topology/build_topology.py --cut Kaffrine-Koungheul   # avec coupure
 
-Auteur : Ing. Kabir KA (2026) · DWDM Digital Twin · licence BSD 3-Clause
+Auteur : Ing. Kabir KA (2026) · TERANGA-NET · licence BSD 3-Clause
 """
 import argparse
 import json
@@ -63,7 +63,7 @@ def build(cut=None):
                     prev = auid
                 else:
                     connections.append({"from_node": fuid, "to_node": f"roadm {z_end}"})
-    return {"network_name": "DWDM Digital Twin - Senegal backbone", "elements": elements,
+    return {"network_name": "TERANGA-NET - Senegal DWDM backbone", "elements": elements,
             "connections": connections}
 
 

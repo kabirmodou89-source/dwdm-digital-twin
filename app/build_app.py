@@ -1,6 +1,6 @@
 """Assemble l'écran de simulation en un seul fichier HTML autonome (app/dwdm_twin.html).
 
-Auteur : Ing. Kabir KA (2026) · DWDM Digital Twin · licence BSD 3-Clause
+Auteur : Ing. Kabir KA (2026) · TERANGA-NET · licence BSD 3-Clause
 """
 import json
 from pathlib import Path
