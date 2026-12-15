@@ -122,7 +122,7 @@ select{background:#0b1222;color:var(--ink);border:1px solid #2a3b60;border-radiu
 
   <div class="left">
   <section class="panel">
-    <div class="ph"><h2>Topologie · état temps réel</h2><span class="sp"></span><span class="sub" style="padding:0">Cliquez sur une fibre pour la couper, la dégrader ou la réparer</span></div>
+    <div class="ph"><h2>Topologie · état temps réel</h2><span class="sp"></span><span class="sub" style="padding:0">Cliquez sur une fibre pour la couper ou la dégrader · sur un service du tableau pour voir ses routes</span></div>
     <div id="mapwrap">
       <svg id="map" viewBox="0 0 1000 760" preserveAspectRatio="xMidYMid meet"></svg>
       <div class="banner" id="banner"></div>
@@ -422,7 +422,8 @@ function drawBase() {
 }
 const spanEls = {}, flowEls = [];
 function drawNet() {
-  const gSpans = el("g", {}), gFlow = el("g", {}), gNodes = el("g", {});
+  const gSpans = el("g", {}), gSel = el("g", {style:"pointer-events:none"}), gFlow = el("g", {}), gNodes = el("g", {});
+  window.gSel = gSel;
   for (const s of SPAN_LIST) {
     const a = D.sites[s.from], b = D.sites[s.to];
     const g = el("g", {class:"span", style:"cursor:pointer"}, gSpans);
@@ -455,7 +456,29 @@ function drawNet() {
     t.textContent = nice(name);
   }
 }
+// service sélectionné : route nominale (trait plein) et route de secours (pointillés) sur la carte
+function paintSel() {
+  const g = window.gSel; if (!g) return; g.innerHTML = "";
+  const s = plan.find(p => p.id === selected); if (!s) return;
+  const line = (p, col, dash, w) => {
+    const pts = pathCities(p, s.a).map(c => px(D.sites[c].lon).toFixed(1) + "," + py(D.sites[c].lat).toFixed(1)).join(" ");
+    el("polyline", {points: pts, fill: "none", stroke: "#050a16", "stroke-width": w + 6, "stroke-linejoin": "round", "stroke-linecap": "round", opacity: 0.85}, g);
+    el("polyline", {points: pts, fill: "none", stroke: col, "stroke-width": w, "stroke-dasharray": dash, "stroke-linejoin": "round", "stroke-linecap": "round", filter: "url(#glow)"}, g);
+  };
+  if (s.B) line(s.B, "#fdba74", "10 7", 5);
+  line(s.W, "#ffffff", "none", 6);
+  // cartouche
+  const thr = s.ch ? s.ch.f.thr : null;
+  const rows = [[`${s.id} ${nice(s.a)} → ${nice(s.z)} · ${s.gbps}G · ${CLS[s.cls].name}`, "#e6edf7", 700],
+    [`━ nominal : ${km(s.W)} km · GSNR ${s.gW.toFixed(2)} dB`, "#ffffff", 400],
+    [s.B ? `┅ secours : ${km(s.B)} km · GSNR ${s.gB.toFixed(2)} dB` : "┅ secours : aucune route disjointe (antenne)", "#fdba74", 400],
+    [s.ch ? `format retenu : ${s.ch.n} × ${s.ch.f.name} (seuil ${thr} dB)` : "aucun format ne passe", "#86efac", 700]];
+  const W = 330, H = 22 + rows.length * 19, x0 = 655, y0 = 14;
+  el("rect", {x: x0, y: y0, width: W, height: H, rx: 8, fill: "#0b1326ee", stroke: "#2b4170"}, g);
+  rows.forEach(([t, c, fw], i) => { const e = el("text", {x: x0 + 12, y: y0 + 22 + i * 19, fill: c, "font-size": 12, "font-weight": fw}, g); e.textContent = t; });
+}
 function paintNet() {
+  paintSel();
   for (const s of SPAN_LIST) {
     const e = spanEls[s.key];
     const base = AXCOL[D.oms[s.oms].axis];
@@ -514,7 +537,7 @@ function renderTable() {
       <td>${s.ch ? s.ch.n+"×"+s.ch.f.name : "—"}</td>
       <td style="color:${m==null?'#5c6c8a':m<0?'#fca5a5':m<1?'#fde68a':'#86efac'}">${m!=null && s.state!=="down" ? (m>=0?"+":"")+m.toFixed(1)+" dB" : "—"}</td>
       <td><span class="st ${st[0]}">${st[1]}</span></td>`;
-    tr.onclick = () => { selected = s.id; renderTable(); };
+    tr.onclick = () => { selected = s.id; renderTable(); paintSel(); drawTrend(); };
     tb.appendChild(tr);
   }
   const s1 = plan.find(p => p.id === "S1");

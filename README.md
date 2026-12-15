@@ -61,7 +61,7 @@ Autre coupure : `./run_ep01.sh --cut Goudiry-Kidira`
 
 Un écran de supervision s'ouvre dans le navigateur :
 
-- carte nationale, coupure ou dégradation d'une fibre en un clic ;
+- carte nationale, coupure ou dégradation d'une fibre en un clic ; un clic sur un service affiche sa route nominale et sa route de secours ;
 - **planification** : 9 demandes, route nominale et route disjointe, format 100G/200G/400G, marge ;
 - **plan de contrôle ASON** : classes DIAMANT (1+1 + rerouting), OR (1+1), ARGENT (rerouting seul), CUIVRE (aucun),
   calcul CSPF sous contrainte de GSNR, signalisation RSVP-TE, rerouting en ~2 s, retour après WTR ;
